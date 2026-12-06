@@ -65,7 +65,7 @@
   },
   "peerDependencies": {
     "@use-botify/router": ">=0.1.0 <1.0.0",
-    "vite": ">=6.0.0"
+    "vite": ">=8.4.1"
   },
   "peerDependenciesMeta": {
     "@use-botify/router": {
@@ -85,7 +85,7 @@
     "grammy": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
-    "vite": ">=6.0.0",
+    "vite": ">=8.4.1",
     "vitest": "catalog:"
   }
 }
