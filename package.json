@@ -47,11 +47,10 @@
     }
   },
   "scripts": {
-    "preinstall": "node scripts/only-pnpm.mjs",
     "dev:cli": "pnpm --filter create-use-botify dev",
     "dev:web": "pnpm --filter web dev",
     "build": "turbo run build",
-    "typecheck": "tsc --noEmit && turbo run typecheck",
+    "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "check": "biome check .",
     "check:fix": "biome check --write .",

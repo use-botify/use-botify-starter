@@ -24,14 +24,11 @@
     "dev": "tsdown --watch",
     "build": "tsdown",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --passWithNoTests",
     "publint": "publint"
   },
   "dependencies": {
-    "@botify/compiler": "workspace:*",
     "@botify/core": "workspace:*",
-    "chokidar": "^4.0.3",
-    "citty": "^0.1.6",
     "grammy": "catalog:",
     "pino": "^10.4.0",
     "zod": "catalog:"

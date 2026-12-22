@@ -42,3 +42,6 @@ Thumbs.db
 # Unused code
 dump
 apps/test-bot
+
+# Go CLI binaries
+cli/bin/

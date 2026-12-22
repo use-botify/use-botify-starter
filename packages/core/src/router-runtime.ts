@@ -70,9 +70,13 @@ export async function executeSharedChain(
   let effectiveAccess = explicitAccess
   const mergedShared: Record<string, unknown> = {}
 
-  for (const mod of sharedModules) {
-    if (effectiveAccess === undefined && mod.access !== undefined) {
-      effectiveAccess = mod.access
+  if (effectiveAccess === undefined) {
+    for (let i = sharedModules.length - 1; i >= 0; i--) {
+      const mod = sharedModules[i]
+      if (mod?.access !== undefined) {
+        effectiveAccess = mod.access
+        break
+      }
     }
   }
 
