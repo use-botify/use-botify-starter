@@ -169,6 +169,9 @@ func (s *NodeDevShell) Start(ctx context.Context) error {
 	// Drain stdout completely before calling cmd.Wait() (required by os/exec).
 	go func() {
 		scanner := bufio.NewScanner(stdout)
+		if err := scanner.Err(); err != nil {
+			_, _ = fmt.Fprintf(s.opts.Stderr, "[dev] worker stdout read error: %v\n", err)
+		}
 		scanner.Buffer(make([]byte, 0, 64*1024), 1024*1024)
 		for scanner.Scan() {
 			line := scanner.Text()
