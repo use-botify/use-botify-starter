@@ -2,10 +2,15 @@ package cli
 
 import (
 	"fmt"
+	"math"
 	"os"
+	"os/exec"
+	"os/signal"
 	"path/filepath"
+	"syscall"
 
 	"github.com/spf13/cobra"
+	"github.com/use-botify/use-botify-starter/cli/internal/compiler"
 )
 
 const Version = "0.1.0"
@@ -15,10 +20,21 @@ func Execute() error {
 }
 
 func resolveProjectRoot(cwd string) (string, error) {
+	var root string
+	var err error
 	if cwd == "" {
-		return os.Getwd()
+		root, err = os.Getwd()
+	} else {
+		root, err = filepath.Abs(cwd)
 	}
-	return filepath.Abs(cwd)
+	if err != nil {
+		return "", err
+	}
+	info, err := os.Stat(root)
+	if err != nil || !info.IsDir() {
+		return "", fmt.Errorf("project directory does not exist: %s", root)
+	}
+	return root, nil
 }
 
 func NewRootCmd() *cobra.Command {
@@ -70,7 +86,25 @@ func newBuildCmd(cwd *string) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			fmt.Printf("[build] not implemented yet (root: %s)\n", root)
+
+			result, err := compiler.BuildProject(root)
+			if err != nil {
+				return err
+			}
+
+			relOut, err := filepath.Rel(root, result.Bundle.OutFile)
+			if err != nil {
+				relOut = result.Bundle.OutFile
+			}
+
+			fmt.Printf(
+				"Built %d command(s), %d callback(s), %d asset(s) -> %s (%dms)\n",
+				len(result.Manifest.Commands),
+				len(result.Manifest.Callbacks),
+				len(result.Manifest.Assets),
+				filepath.ToSlash(relOut),
+				int(math.Round(result.Bundle.DurationMs)),
+			)
 			return nil
 		},
 	}
@@ -85,12 +119,46 @@ func newStartCmd(cwd *string) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			fmt.Printf("[start] not implemented yet (root: %s)\n", root)
-			return nil
+
+			serverEntry := filepath.Join(root, ".botify", "dist", "server.mjs")
+			if _, err := os.Stat(serverEntry); err != nil {
+				return fmt.Errorf("production bundle not found at %s. Run \"botify build\" first", serverEntry)
+			}
+
+			proc := exec.Command("node", serverEntry)
+			proc.Dir = root
+			proc.Stdin = os.Stdin
+			proc.Stdout = os.Stdout
+			proc.Stderr = os.Stderr
+
+			if err := proc.Start(); err != nil {
+				return fmt.Errorf("failed to start node runtime: %w", err)
+			}
+
+			sigCh := make(chan os.Signal, 1)
+			signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
+			defer signal.Stop(sigCh)
+
+			done := make(chan struct{})
+			defer close(done)
+
+			go func() {
+				for {
+					select {
+					case sig := <-sigCh:
+						if proc.Process != nil {
+							_ = proc.Process.Signal(sig)
+						}
+					case <-done:
+						return
+					}
+				}
+			}()
+
+			return proc.Wait()
 		},
 	}
 }
-
 func newRoutesCmd(cwd *string) *cobra.Command {
 	return &cobra.Command{
 		Use:   "routes",
@@ -100,7 +168,15 @@ func newRoutesCmd(cwd *string) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			fmt.Printf("[routes] not implemented yet (root: %s)\n", root)
+			discovered, err := compiler.DiscoverProject(root)
+			if err != nil {
+				return err
+			}
+			graph, err := compiler.BuildAndValidateGraph(root, discovered)
+			if err != nil {
+				return err
+			}
+			fmt.Print(FormatRoutesTable(graph.Manifest))
 			return nil
 		},
 	}
