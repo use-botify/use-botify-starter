@@ -1,0 +1,33 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "!**/template/**"
+  - "!**/test/**"
+
+saveExact: true
+engineStrict: true
+
+catalog:
+  "@biomejs/biome": 2.6.8
+  "@types/node": 26.6.5
+  "grammy": 1.46.0
+  "tsdown": 0.23.7
+  "tsx": 4.23.15
+  "turbo": 2.11.13
+  "typescript": 7.0.2
+  "vitest": 5.1.1
+  "zod": 4.6.7
+
+allowBuilds:
+  esbuild: true
+  sharp: false
+  unrs-resolver: false
+
+minimumReleaseAgeExclude:
+  - "@turbo/darwin-64@2.11.13"
+  - "@turbo/darwin-arm64@2.11.13"
+  - "@turbo/linux-64@2.11.13"
+  - "@turbo/linux-arm64@2.11.13"
+  - "@turbo/windows-64@2.11.13"
+  - "@turbo/windows-arm64@2.11.13"
+  - turbo@2.11.13
