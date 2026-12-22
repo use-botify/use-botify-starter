@@ -1,118 +1,53 @@
-<div align="center">
-  <a href="https://github.com/use-botify/use-botify-starter">
-    <img src="./.github/assets/banner.svg" alt="Use Botify — Modular TypeScript Framework for grammY Telegram Bots" width="100%" />
-  </a>
+# Botify
 
-  <br />
-  <br />
+**Botify** is a TypeScript-first, convention-over-configuration meta-framework for building Telegram bots on top of [`grammY`](https://grammy.dev).
 
-  <p>
-    <a href="https://github.com/use-botify/use-botify-starter/actions/workflows/ci.yml">
-      <img src="https://img.shields.io/github/actions/workflow/status/use-botify/use-botify-starter/ci.yml?branch=main&style=flat-square&label=CI&labelColor=141414&color=4ade80" alt="CI Status" />
-    </a>
-    <a href="https://www.npmjs.com/package/create-use-botify">
-      <img src="https://img.shields.io/npm/v/create-use-botify?style=flat-square&label=create-use-botify&labelColor=141414&color=4ade80" alt="create-use-botify version" />
-    </a>
-    <a href="https://www.npmjs.com/package/@use-botify/icons">
-      <img src="https://img.shields.io/npm/v/@use-botify/icons?style=flat-square&label=@use-botify/icons&labelColor=141414&color=262626" alt="@use-botify/icons version" />
-    </a>
-    <img src="https://img.shields.io/badge/node-%3E%3D24.0.0-262626?style=flat-square&labelColor=141414" alt="Node.js >=24.0.0" />
-    <a href="./LICENSE">
-      <img src="https://img.shields.io/github/license/use-botify/use-botify-starter?style=flat-square&labelColor=141414&color=262626" alt="MIT License" />
-    </a>
-  </p>
-
-  <p>
-    <a href="#quick-start">Quick Start</a> ·
-    <a href="#ecosystem">Ecosystem</a> ·
-    <a href="#architecture">Architecture</a> ·
-    <a href="./apps/web/content/docs">Docs</a> ·
-    <a href="./CONTRIBUTING.md">Contributing</a>
-  </p>
-</div>
-
----
-
-**Use Botify** is a modular TypeScript framework and CLI scaffolder for building Next.js-style [grammY](https://grammy.dev) Telegram bots — complete with file-based `features/` routing, zero-restart Vite HMR, typed custom Telegram emoji icons, and strict Zod environment validation.
+> **Core Analogy:** Botify is to `grammY` what Next.js is to React.
 
 ## Quick Start
 
-Scaffold a complete bot with your preferred package manager:
+Scaffold a new bot project:
 
 ```bash
-pnpm create use-botify
+pnpm create botify
 ```
+
+Or run non-interactively:
 
 ```bash
-npx create-use-botify@latest
+pnpm create botify my-bot --yes
 ```
 
-```bash
-bun create use-botify
-```
-
-Or skip interactive prompts and scaffold with defaults:
-
-```bash
-pnpm create use-botify my-bot --yes
-```
-
-> **Prerequisite:** Node.js `>=24.0.0` (uses native ESM and `process.loadEnvFile()`).
+> **Prerequisite:** Node.js `>=24.0.0` (uses native ESM, `node:sqlite`, and `process.loadEnvFile()`).
 
 ## Highlights
 
-- **File-Based Routing (`@use-botify/router`)** — Drop `command.ts` and `*.callback.ts` inside `features/`, organize access tiers with `(admin)` / `(developer)` route groups, and match dynamic `[param]` callbacks.
-- **Zero-Restart Feature HMR (`@use-botify/tooling`)** — Edit feature handlers live through Vite SSR while Telegram long polling, loggers, and database pools stay connected.
-- **Typed Custom Emojis (`@use-botify/icons`)** — Strongly typed `<tg-emoji>` HTML rendering and inline keyboard button builders backed by an atomic JSON + TypeScript registry.
-- **Modular Plugins (`@use-botify/plugins`)** — Magic-byte validated image `file_id` caching, reusable HTML UI panels, and interactive `/add_icon`, `/list_icons`, `/remove_icon` commands.
-- **Strict Defaults** — Pre-wired with TypeScript, Biome, Zod env parsing, and graceful `SIGINT`/`SIGTERM` shutdown.
+- **Hybrid File-System Routing (`src/feature/`)**: Drop `cmd.ts`, `cbk.ts`, and `shared.ts` inside `src/feature/` with support for nested `/parent sub <args>` sub-commands, `(group)` route groups, and `_private` ignored folders.
+- **Scoped Inheritance & RBAC (`shared.ts` + `main.ts`)**: `shared.ts` files cascade `access` rules and typed `resolve({ ctx })` context down to descendant commands and callbacks.
+- **Four-Pass Static Compiler (`@botify/compiler`)**: Uses `tinyglobby`, `oxc-parser` (zero-execution AST analysis), graph/budget validators, and `rolldown` to emit `.botify/manifest.json`, `.botify/types.d.ts`, `.botify/routes.gen.ts`, and `.botify/dist/server.mjs`.
+- **Zero-Downtime Dev Server (`botify dev`)**: Keeps a single outer `grammY` polling shell connected while atomically hot-swapping compiled route chunks to eliminate `409 Conflict` polling errors.
+- **VPS-First Production Runtime (`botify start`)**: Concurrent `@grammyjs/runner` polling (or `node:http` webhook server with `secretToken`), `@grammyjs/auto-retry`, graceful `SIGINT`/`SIGTERM` shutdown, `/health` probe, and `node:sqlite` `public/` `file_id` caching.
+- **Explicit Menu Sync (`botify sync`)**: Diffs `.botify/manifest.json` against `.botify/sync-state.json` and pushes `setMyCommands` (including `--dry-run`, `--force`, `--clear`, and scoped menus).
 
-## Ecosystem
+## Monorepo Packages
 
-| Package                                                                    | Version | Role                                                                | Source                                               |
-| :------------------------------------------------------------------------- | :-----: | :------------------------------------------------------------------ | :--------------------------------------------------- |
-| [`create-use-botify`](https://www.npmjs.com/package/create-use-botify)     | `0.1.0` | Interactive CLI scaffolder & programmatic template engine           | [`apps/create-use-botify`](./apps/create-use-botify) |
-| [`@use-botify/core`](https://www.npmjs.com/package/@use-botify/core)       | `0.1.0` | Bot runtime, structured logger, graceful shutdown & HMR dispatcher  | [`packages/core`](./packages/core)                   |
-| [`@use-botify/router`](https://www.npmjs.com/package/@use-botify/router)   | `0.1.0` | File-based `features/` router, `(tier)` route groups & menu sync    | [`packages/router`](./packages/router)               |
-| [`@use-botify/tooling`](https://www.npmjs.com/package/@use-botify/tooling) | `0.1.0` | Vite SSR feature HMR, `routes.d.ts` typegen & icon registry codegen | [`packages/tooling`](./packages/tooling)             |
-| [`@use-botify/plugins`](https://www.npmjs.com/package/@use-botify/plugins) | `0.1.0` | Image `file_id` caching, HTML UI panels & custom emoji tools        | [`packages/plugins`](./packages/plugins)             |
-| [`@use-botify/icons`](https://www.npmjs.com/package/@use-botify/icons)     | `1.0.0` | Typed custom Telegram emoji registry & inline button builders       | [`packages/icons`](./packages/icons)                 |
-
-## Architecture
-
-```mermaid
-flowchart LR
-  CLI[create-use-botify] -. scaffolds .-> APP[Your Bot App]
-  APP --> CORE["@use-botify/core\nRuntime · Logger · HMR Proxy"]
-  APP --> ROUTER["@use-botify/router\nfeatures/ · Route Groups"]
-  APP --> PLUGINS["@use-botify/plugins\nImages · Panels · Icon Tools"]
-  PLUGINS --> ICONS["@use-botify/icons\nCustom Emoji Registry"]
-  TOOLING["@use-botify/tooling\nVite HMR · routes.d.ts"] -. dev reload .-> CORE
-  TOOLING -. typegen .-> ROUTER
-```
+| Package            | Role                                                                                                             | Source                                               |
+| :----------------- | :--------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------- |
+| `botify`           | User-facing API re-exports and `citty` CLI (`dev`, `build`, `start`, `routes`, `sync`)                           | [`packages/botify`](./packages/botify)               |
+| `@botify/core`     | `define*` factories, `grammY` router runtime, reply renderer, callback codec, SQLite `file_id` cache, VPS server | [`packages/core`](./packages/core)                   |
+| `@botify/compiler` | `tinyglobby` discovery, `oxc-parser` AST extraction, validation, `.botify/` codegen, `rolldown` bundler          | [`packages/compiler`](./packages/compiler)           |
+| `create-botify`    | Interactive `@clack/prompts` project scaffolder and starter template                                             | [`packages/create-botify`](./packages/create-botify) |
 
 ## Monorepo Development
 
 ```bash
-git clone [https://github.com/use-botify/use-botify-starter.git](https://github.com/use-botify/use-botify-starter.git)
-cd use-botify-starter
 pnpm install
+pnpm check       # Biome lint & formatting check
+pnpm typecheck   # TypeScript typecheck across all packages
+pnpm build       # Build all packages with tsdown
+pnpm test        # Run Vitest suites across all packages
 ```
-
-| Command                 | Description                                        |
-| :---------------------- | :------------------------------------------------- |
-| `pnpm dev:web`          | Start `apps/web` (landing page + Fumadocs `/docs`) |
-| `pnpm test`             | Run Vitest unit tests across all packages          |
-| `pnpm check`            | Run Biome lint & formatting verification           |
-| `pnpm check:fix`        | Auto-fix Biome lint & formatting issues            |
-| `pnpm script:check:all` | Full Biome + TypeScript monorepo check             |
-
-## Contributing & Security
-
-- Read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a pull request.
-- Follow our [Code of Conduct](./CODE_OF_CONDUCT.md).
-- Report security issues privately via [SECURITY.md](./SECURITY.md).
 
 ## License
 
-[MIT](./LICENSE) © 2026 Use Botify ([Sahil Kumar](https://sahilkumardev.com))
+[MIT](./LICENSE) © 2026 Sahil Kumar

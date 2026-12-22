@@ -29,11 +29,11 @@ Botify standardizes all of these concerns with strict end-to-end TypeScript safe
 
 ## 2. Target Users & Personas
 
-| Persona | Description | Primary Needs |
-| :--- | :--- | :--- |
-| **Bot Application Developer** | TypeScript developer building production Telegram bots with `grammY`. | Zero-boilerplate file-system routing, full autocomplete/type safety for assets and callbacks, instant feedback during local development without `409 Conflict` errors. |
-| **Team / Maintainer** | Engineering team scaling a multi-feature bot with admin/moderator tiers. | Clear feature isolation, inherited guards/context (`shared.ts`), strict schema validation, and collision-safe command/callback structure. |
-| **Self-Hosted / VPS Operator** | Developer or DevOps engineer deploying bots on a VPS, Docker container, or systemd service. | Fast cold starts, concurrent update processing, `429` auto-retry, graceful `SIGINT`/`SIGTERM` shutdown, and a `/health` probe. |
+| Persona                        | Description                                                                                 | Primary Needs                                                                                                                                                          |
+| :----------------------------- | :------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Bot Application Developer**  | TypeScript developer building production Telegram bots with `grammY`.                       | Zero-boilerplate file-system routing, full autocomplete/type safety for assets and callbacks, instant feedback during local development without `409 Conflict` errors. |
+| **Team / Maintainer**          | Engineering team scaling a multi-feature bot with admin/moderator tiers.                    | Clear feature isolation, inherited guards/context (`shared.ts`), strict schema validation, and collision-safe command/callback structure.                              |
+| **Self-Hosted / VPS Operator** | Developer or DevOps engineer deploying bots on a VPS, Docker container, or systemd service. | Fast cold starts, concurrent update processing, `429` auto-retry, graceful `SIGINT`/`SIGTERM` shutdown, and a `/health` probe.                                         |
 
 ---
 

@@ -19,6 +19,7 @@ coverage/
 !.env.example
 
 # Generated & Local Workspace Artifacts
+.botify/
 **/src/generated/
 context/
 test/

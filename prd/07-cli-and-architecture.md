@@ -8,13 +8,13 @@
 
 The `botify` CLI binary is built with `citty`:
 
-| Command | Description |
-| :--- | :--- |
-| `botify dev` | Starts persistent-shell dev server with `chokidar` watching and atomic handler hot-swapping |
-| `botify build` | Runs full 4-pass validation, generates `.botify/` artifacts, and bundles production server via `rolldown` |
-| `botify start` | Runs the compiled `.botify/dist/server.mjs` production bundle |
-| `botify routes` | Prints a Next.js-style table of all registered commands, sub-commands, callbacks, roles, and menu flags |
-| `botify sync` | Diffs `.botify/manifest.json` against Telegram's `setMyCommands` (`--dry-run`, `--force`, `--clear`) |
+| Command         | Description                                                                                               |
+| :-------------- | :-------------------------------------------------------------------------------------------------------- |
+| `botify dev`    | Starts persistent-shell dev server with `chokidar` watching and atomic handler hot-swapping               |
+| `botify build`  | Runs full 4-pass validation, generates `.botify/` artifacts, and bundles production server via `rolldown` |
+| `botify start`  | Runs the compiled `.botify/dist/server.mjs` production bundle                                             |
+| `botify routes` | Prints a Next.js-style table of all registered commands, sub-commands, callbacks, roles, and menu flags   |
+| `botify sync`   | Diffs `.botify/manifest.json` against Telegram's `setMyCommands` (`--dry-run`, `--force`, `--clear`)      |
 
 ---
 

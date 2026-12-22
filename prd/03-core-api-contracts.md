@@ -13,7 +13,7 @@ Botify exposes four strictly typed factory helpers imported from `"botify"`, alo
 Defines a slash command handler, optional menu metadata, and access rules.
 
 ```ts
-import { defineCommand } from "botify";
+import { defineCommand } from "botify"
 
 export default defineCommand({
   name: "ban", // Optional: defaults to folder name
@@ -27,9 +27,9 @@ export default defineCommand({
       buttons: [
         [{ text: "Undo", cbk: "admin:ban:undo", data: { target: args[0] } }],
       ],
-    };
+    }
   },
-});
+})
 ```
 
 ### 1.2 `defineCallback` (`cbk.ts`)
@@ -37,8 +37,8 @@ export default defineCommand({
 Defines inline keyboard callback handlers with optional Zod payload validation and either an `actions` map (for multi-button features like `admin:ban:undo`) or a single `run()` handler.
 
 ```ts
-import { defineCallback } from "botify";
-import { z } from "zod";
+import { defineCallback } from "botify"
+import { z } from "zod"
 
 export default defineCallback({
   schema: z.object({ target: z.string() }),
@@ -48,10 +48,10 @@ export default defineCallback({
         text: `Unbanned ${data.target}`,
         edit: true,
         toast: "Reverted!",
-      };
+      }
     },
   },
-});
+})
 ```
 
 ### 1.3 `defineShared` (`shared.ts`)
@@ -59,16 +59,16 @@ export default defineCallback({
 Folder-scoped middleware and context injector. Cascades automatically to all sibling and nested `cmd.ts` and `cbk.ts` files.
 
 ```ts
-import { defineShared } from "botify";
+import { defineShared } from "botify"
 
 export default defineShared({
   access: "admin",
   async resolve({ ctx }) {
     return {
       isSuperAdmin: ctx.from?.id === 123456,
-    };
+    }
   },
-});
+})
 ```
 
 ### 1.4 `defineMain` (`src/main.ts`)
@@ -76,8 +76,8 @@ export default defineShared({
 Application lifecycle entry point for role resolvers, global hooks, error handling, and VPS transport configuration.
 
 ```ts
-import { defineMain } from "botify";
-import { env } from "../env";
+import { defineMain } from "botify"
+import { env } from "../env"
 
 export default defineMain({
   roles: {
@@ -85,13 +85,13 @@ export default defineMain({
   },
   onAccessDenied: () => ({ text: "Admins only." }),
   onError: ({ error, logger }) => {
-    logger.error(error);
-    return { text: "Something went wrong." };
+    logger.error(error)
+    return { text: "Something went wrong." }
   },
   onShutdown: async () => {
     // Close DB pools, flush queues
   },
-});
+})
 ```
 
 ---
@@ -102,22 +102,22 @@ Handlers can return a `string`, a `BotifyReplyObject`, `BotifyReplyObject[]`, or
 
 ```ts
 export interface BotifyReplyObject {
-  text?: string;
-  parseMode?: "HTML" | "MarkdownV2";
-  photo?: BotifyAssetPath | `https://${string}` | InputFile;
-  video?: BotifyAssetPath | `https://${string}` | InputFile;
-  document?: BotifyAssetPath | `https://${string}` | InputFile;
-  animation?: BotifyAssetPath | `https://${string}` | InputFile;
-  buttons?: BotifyInlineButton[][];
-  keyboard?: BotifyReplyButton[][];
-  removeKeyboard?: boolean;
-  edit?: boolean; // Smart edit: auto-selects editMessageText vs editMessageCaption
-  toast?: string; // answerCallbackQuery notification
-  alert?: string; // answerCallbackQuery modal popup
-  replyTo?: boolean | number;
-  silent?: boolean;
-  protect?: boolean;
-  deleteTrigger?: boolean; // Deletes user's triggering command message
+  text?: string
+  parseMode?: "HTML" | "MarkdownV2"
+  photo?: BotifyAssetPath | `https://${string}` | InputFile
+  video?: BotifyAssetPath | `https://${string}` | InputFile
+  document?: BotifyAssetPath | `https://${string}` | InputFile
+  animation?: BotifyAssetPath | `https://${string}` | InputFile
+  buttons?: BotifyInlineButton[][]
+  keyboard?: BotifyReplyButton[][]
+  removeKeyboard?: boolean
+  edit?: boolean // Smart edit: auto-selects editMessageText vs editMessageCaption
+  toast?: string // answerCallbackQuery notification
+  alert?: string // answerCallbackQuery modal popup
+  replyTo?: boolean | number
+  silent?: boolean
+  protect?: boolean
+  deleteTrigger?: boolean // Deletes user's triggering command message
 }
 ```
 

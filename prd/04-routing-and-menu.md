@@ -8,13 +8,13 @@
 
 ### 1.1 Routing Matrix
 
-| Pattern | File Path | Telegram Trigger | Callback Prefix | `shared.ts` Chain |
-| :--- | :--- | :--- | :--- | :--- |
-| **Root Command** | `src/cmd.ts` | `/start` | `start` | `main.ts` |
-| **Top-Level Feature** | `src/feature/status/cmd.ts` | `/status` | `status` / `status:<action>` | `status/shared.ts` |
-| **Nested Sub-Command** | `src/feature/admin/ban/cmd.ts` | `/admin ban <args>` | `admin:ban` / `admin:ban:<action>` | `admin/shared.ts` → `admin/ban/shared.ts` |
-| **Route Group `(group)`** | `src/feature/(admin)/ban/cmd.ts` | `/ban <args>` | `ban` / `ban:<action>` | `(admin)/shared.ts` → `ban/shared.ts` |
-| **Private Folder `_name`** | `src/feature/admin/_utils/a.ts` | _Ignored_ | _Ignored_ | _Ignored_ |
+| Pattern                    | File Path                        | Telegram Trigger    | Callback Prefix                    | `shared.ts` Chain                         |
+| :------------------------- | :------------------------------- | :------------------ | :--------------------------------- | :---------------------------------------- |
+| **Root Command**           | `src/cmd.ts`                     | `/start`            | `start`                            | `main.ts`                                 |
+| **Top-Level Feature**      | `src/feature/status/cmd.ts`      | `/status`           | `status` / `status:<action>`       | `status/shared.ts`                        |
+| **Nested Sub-Command**     | `src/feature/admin/ban/cmd.ts`   | `/admin ban <args>` | `admin:ban` / `admin:ban:<action>` | `admin/shared.ts` → `admin/ban/shared.ts` |
+| **Route Group `(group)`**  | `src/feature/(admin)/ban/cmd.ts` | `/ban <args>`       | `ban` / `ban:<action>`             | `(admin)/shared.ts` → `ban/shared.ts`     |
+| **Private Folder `_name`** | `src/feature/admin/_utils/a.ts`  | _Ignored_           | _Ignored_                          | _Ignored_                                 |
 
 ### 1.2 Functional Requirements
 
@@ -42,11 +42,11 @@ Menu registration is decoupled from `botify dev` via an explicit `botify sync` C
 
 ### 3.1 `setInMenu` Resolution Matrix
 
-| Command Type | `setInMenu` Omitted | `setInMenu: true` | `setInMenu: false` |
-| :--- | :--- | :--- | :--- |
-| **Top-level public** | `true` (if `description` set) | Included (fails if no `description`) | Hidden from `/` menu |
-| **Top-level restricted** | `false` | Included under scoped menu | Hidden from `/` menu |
-| **Nested sub-command** | `false` | **Build Error** (Telegram rejects spaces in menu) | Hidden from `/` menu |
+| Command Type             | `setInMenu` Omitted           | `setInMenu: true`                                 | `setInMenu: false`   |
+| :----------------------- | :---------------------------- | :------------------------------------------------ | :------------------- |
+| **Top-level public**     | `true` (if `description` set) | Included (fails if no `description`)              | Hidden from `/` menu |
+| **Top-level restricted** | `false`                       | Included under scoped menu                        | Hidden from `/` menu |
+| **Nested sub-command**   | `false`                       | **Build Error** (Telegram rejects spaces in menu) | Hidden from `/` menu |
 
 ### 3.2 Functional Requirements
 
