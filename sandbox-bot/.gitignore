@@ -1,0 +1,6 @@
+node_modules/
+.botify/
+.env
+.env.*
+!.env.example
+*.log

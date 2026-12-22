@@ -119,9 +119,11 @@ func RenderTypesDeclaration(projectRoot string, graph *CompiledRouteGraph) (stri
 export {}
 
 type BotifyExtractCbkData<T> = T extends { schema?: infer S }
-  ? NonNullable<S> extends import("zod").ZodType
-    ? import("zod").output<NonNullable<S>>
-    : undefined
+  ? [NonNullable<S>] extends [never]
+    ? undefined
+    : NonNullable<S> extends import("zod").ZodType
+      ? import("zod").output<NonNullable<S>>
+      : undefined
   : undefined
 
 type BotifyExtractShared<T> = T extends import("@botify/core").SharedDefinition<

@@ -51,6 +51,7 @@ func BundleDevRoutes(projectRoot string) (DevBundleResult, error) {
 
 	outFile := filepath.Join(devDir, fmt.Sprintf("routes.%d.mjs", time.Now().UnixMilli()))
 
+	// In BundleDevRoutes:
 	res := api.Build(api.BuildOptions{
 		EntryPoints:   []string{routesInput},
 		Outfile:       outFile,
@@ -61,7 +62,7 @@ func BundleDevRoutes(projectRoot string) (DevBundleResult, error) {
 		Format:        api.FormatESModule,
 		Target:        api.ESNext,
 		Sourcemap:     api.SourceMapInline,
-		External:      devExternalPackages,
+		Packages:      api.PackagesExternal,
 		LogLevel:      api.LogLevelSilent,
 	})
 	if len(res.Errors) > 0 {
@@ -148,6 +149,7 @@ func BundleProduction(projectRoot string) (ProductionBundleResult, error) {
 		return ProductionBundleResult{}, err
 	}
 
+	// In BundleProduction:
 	res := api.Build(api.BuildOptions{
 		EntryPoints:   []string{entryFile},
 		Outfile:       outFile,
@@ -158,7 +160,7 @@ func BundleProduction(projectRoot string) (ProductionBundleResult, error) {
 		Format:        api.FormatESModule,
 		Target:        api.ESNext,
 		Sourcemap:     api.SourceMapLinked,
-		External:      []string{"node:*", "pino"},
+		Packages:      api.PackagesExternal,
 		LogLevel:      api.LogLevelSilent,
 	})
 	if len(res.Errors) > 0 {

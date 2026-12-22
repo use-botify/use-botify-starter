@@ -1,4 +1,5 @@
 packages:
+  - "sandbox-bot"
   - "apps/*"
   - "packages/*"
   - "!**/template/**"
