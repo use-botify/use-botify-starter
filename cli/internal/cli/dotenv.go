@@ -7,9 +7,7 @@ import (
 	"strings"
 )
 
-// LoadDotEnv loads KEY=VALUE pairs from <projectRoot>/.env without
-// overwriting environment variables that are already set.
-func LoadDotEnv(projectRoot string) {
+func loadEnvFile(projectRoot string, overwrite bool) {
 	f, err := os.Open(filepath.Join(projectRoot, ".env"))
 	if err != nil {
 		return
@@ -41,8 +39,22 @@ func LoadDotEnv(projectRoot string) {
 			}
 		}
 
-		if _, exists := os.LookupEnv(key); !exists {
+		if overwrite {
+			_ = os.Setenv(key, val)
+		} else if _, exists := os.LookupEnv(key); !exists {
 			_ = os.Setenv(key, val)
 		}
 	}
+	_ = scanner.Err()
+}
+
+// LoadDotEnv loads KEY=VALUE pairs from <projectRoot>/.env without
+// overwriting environment variables that are already set.
+func LoadDotEnv(projectRoot string) {
+	loadEnvFile(projectRoot, false)
+}
+
+// ReloadDotEnv reloads <projectRoot>/.env, overwriting keys defined in the file.
+func ReloadDotEnv(projectRoot string) {
+	loadEnvFile(projectRoot, true)
 }

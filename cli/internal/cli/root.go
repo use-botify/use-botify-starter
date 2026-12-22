@@ -71,8 +71,13 @@ func newDevCmd(cwd *string) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			fmt.Printf("[dev] not implemented yet (root: %s)\n", root)
-			return nil
+
+			ctx, stop := signal.NotifyContext(cmd.Context(), syscall.SIGINT, syscall.SIGTERM)
+			defer stop()
+
+			return RunDevServer(ctx, DevServerOptions{
+				ProjectRoot: root,
+			})
 		},
 	}
 }
@@ -181,7 +186,6 @@ func newRoutesCmd(cwd *string) *cobra.Command {
 		},
 	}
 }
-
 func newSyncCmd(cwd *string) *cobra.Command {
 	var dryRun bool
 	var force bool
@@ -195,8 +199,36 @@ func newSyncCmd(cwd *string) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			fmt.Printf("[sync] not implemented yet (root: %s, dryRun=%v, force=%v, clear=%v)\n",
-				root, dryRun, force, clear)
+			LoadDotEnv(root)
+
+			res, err := SyncCommandMenu(cmd.Context(), SyncMenuOptions{
+				ProjectRoot: root,
+				DryRun:      dryRun,
+				Force:       force,
+				Clear:       clear,
+			})
+			if err != nil {
+				return err
+			}
+
+			shortHash := res.Hash
+			if len(shortHash) > 12 {
+				shortHash = shortHash[:12]
+			}
+
+			switch res.Action {
+			case "skipped":
+				fmt.Printf("Menu already up to date (hash %s). Use --force to push anyway.\n", shortHash)
+			case "dry-run":
+				fmt.Printf("[dry-run] Would sync %d command(s) (hash %s):\n", len(res.Commands), shortHash)
+				for _, c := range res.Commands {
+					fmt.Printf("  /%s - %s\n", c.Command, c.Description)
+				}
+			case "cleared":
+				fmt.Println("Cleared Telegram command menu.")
+			default:
+				fmt.Printf("Synced %d command(s) to Telegram (hash %s).\n", len(res.Commands), shortHash)
+			}
 			return nil
 		},
 	}
